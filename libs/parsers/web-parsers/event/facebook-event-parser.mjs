@@ -1,7 +1,6 @@
 import { convertUrlToBase64DataUrl, extractAddressParts } from '../utils/utils.mjs';
 import { getJsonPath, getFirstJsonPath } from '../utils/json-parser.mjs';
 import fs from 'fs/promises';
-import he from 'he';
 import defaultParser from './default-event-parser.mjs';
 
 const parse = async (page, metas) => {
@@ -169,24 +168,6 @@ const parse = async (page, metas) => {
     // if (matchesUrl) {
     //     metas.url = matchesUrl[1];
     // }
-
-    // // Open graph
-    // const regExp = /<meta\s[^>]*property=[\""'](og:[a-z]+)[\""']\s[^>]*content=[\""]([^\""]+?)[\""][^>]*>/g
-    // const matches = [...content.matchAll(regExp)];
-
-    // if (matches) {
-    //     matches
-    //         .map(match => ({property: match[1], content:match[2]}))
-    //         .forEach(prop => {
-    //             metas[prop.property] = he.decode(prop.content, {isAttributeValue: true}); 
-
-    //             // Title
-    //             if (prop.property === 'og:title') {
-    //                 metas.title = metas[prop.property];
-    //             }
-    //         });
-    // }
-
 
     // Address parts
     let hasAddress = false
