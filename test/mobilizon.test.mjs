@@ -49,31 +49,31 @@ test("Test refreshOnExpired", async function () {
     
     // Replace used functions in dependencies
     mock.module('../api/mobilizon.mjs', {
-        namedExports: {
+        exports: {
             refreshToken
         }
     })
     mock.module('../models/Authorization.mjs', {
-        namedExports: {
+        exports: {
             findById,
             refresh
         }
     })
     mock.module('../api/exceptions/ExpiredTokenError.mjs', {
-        namedExports: {
+        exports: {
             ExpiredTokenError
         }
     })
     mock.module('../api/exceptions/RefreshTokenError.mjs', {
-        namedExports: {
+        exports: {
             RefreshTokenError
         }
     })
     mock.module('../middlewares/exceptions/MobilizonRefreshTokenError.mjs', {
-        defaultExport: MobilizonRefreshTokenError
+        exports: { default: MobilizonRefreshTokenError }
     })
     mock.module('../middlewares/sessionWriter.mjs', {
-        namedExports: {
+        exports: {
             updateTokenSession: () => null
         }
     })
