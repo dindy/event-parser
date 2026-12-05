@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: event_parser_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # Chrome can't start its sandbox on recent Ubuntu runners without this
+      - name: Allow Chrome sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - name: Create .env.test
+        run: |
+          cat > .env.test <<'EOF'
+          USE_PROXY=0
+          MYSQL_HOST=127.0.0.1
+          MYSQL_USER=root
+          MYSQL_PASSWORD=password
+          MYSQL_DB=event_parser_test
+          JWT_SECRET=secret
+          CRON_SECRET=secret
+          APP_NAME=event-parser-test
+          PUPPETEER_HEADLESS_MODE=1
+          PUPPETEER_MAX_CONCURRENCY=1
+          EOF
+      - run: npm test

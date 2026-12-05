@@ -1,7 +1,6 @@
 import './dotenv.mjs'
 import express from 'express'
 import cors from 'cors'
-import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
 
 import { scrap } from './middlewares/scrapper.mjs'
@@ -24,8 +23,8 @@ import cluster from './libs/scrappers/page-scrapper/cluster.mjs'
 import { cleanUpLogs } from './middlewares/maintenance.mjs'
 
 const app = express()
-const jsonParser = bodyParser.json()
-const rawParser = bodyParser.raw({
+const jsonParser = express.json()
+const rawParser = express.raw({
   inflate: true,
   limit: '1gb',
   type: '*/*'

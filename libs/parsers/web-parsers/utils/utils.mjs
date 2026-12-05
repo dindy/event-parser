@@ -1,11 +1,28 @@
-import axios from 'axios';
 import fs from 'fs/promises';
 import mimes from 'mime-db'
 import { cwd } from 'node:process'
 import path from 'path'
 import crypto from 'node:crypto'
 
-export const fetchData = async url => await axios.get(url, { responseType: 'arraybuffer' })
+export const fetchData = async url => {
+    const response = await fetch(url)
+    // fetch only rejects on network errors, not on HTTP error statuses
+    if (!response.ok) throw new Error(`Request failed with status code ${response.status}`)
+    return {
+        data: await response.arrayBuffer(),
+        headers: { 'content-type': response.headers.get('content-type') }
+    }
+}
+
+export const fetchImageValidator = async url => {
+    try {
+        const response = await fetch(url, { method: 'HEAD' })
+        if (!response.ok) return null
+        return response.headers.get('etag') || response.headers.get('last-modified') || null
+    } catch (error) {
+        return null
+    }
+}
 
 export const convertUrlToBase64 = async url => { 
     

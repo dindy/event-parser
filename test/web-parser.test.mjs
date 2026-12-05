@@ -13,7 +13,7 @@ const browser = await puppeteer.launch()
 const mockConvertUrlToBase64DataUrl = mock.fn(async () => ({empty: true}))
 
 mock.module('../libs/parsers/web-parsers/utils/utils.mjs', {
-    namedExports: {
+    exports: {
         ...utils,
         convertUrlToBase64DataUrl: mockConvertUrlToBase64DataUrl
     }

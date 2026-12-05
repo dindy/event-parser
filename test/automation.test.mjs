@@ -16,6 +16,7 @@ const mockLogger = {
     warning: mock.fn(async () => {}),
 };
 const mockConvertUrlToBase64 = mock.fn(async () => ({ base64: 'mockbase64', extension: 'jpg', type: 'image/jpg' }));
+const mockFetchImageValidator = mock.fn(async () => null);
 const mockScrapWeb = mock.fn()
 const executeScrapWeb = mock.fn()
 const mockConvertBase64DataUrlToBase64 = mock.fn()
@@ -40,12 +41,12 @@ const mockRefreshOnExpired = mock.fn(async () => null)
 const mockScrapIcs = mock.fn(async () => null)
 
 mock.module('node:crypto', {
-    namedExports: {
+    exports: {
         createHash: mockCreateHash
     }
 })
 mock.module('../models/Automation.mjs', {
-    namedExports: {
+    exports: {
         exists: () => null,
         save: () => null,
         listActive: async () => ([
@@ -64,7 +65,7 @@ mock.module('../models/Automation.mjs', {
     }
 })
 mock.module('../middlewares/utils.mjs', {
-    namedExports: {
+    exports: {
         refreshOnExpired: mockRefreshOnExpired,
         requestApi: () => null,
         getCurrentDate: mockGetCurrentDate,
@@ -72,29 +73,30 @@ mock.module('../middlewares/utils.mjs', {
     }
 })
 mock.module('../libs/AutomationLogger.mjs', {
-    defaultExport: mockLogger
+    exports: { default: mockLogger }
 })
 mock.module('../api/mobilizon.mjs', {
-    namedExports: {
+    exports: {
         saveEvent: () => null,
         getIdentitiesAndGroups: () => null
     }
 })
 mock.module('../models/AutomationLog.mjs', {
-    namedExports: {
+    exports: {
         getLogsByAutomationId: () => null
     }
 })
 mock.module('../models/ImportedEvent.mjs', {
-    namedExports: {
+    exports: {
         alreadyExists: mockImportedEventAlreadyExists,
         create: mockCreateImportedEvent,
         update: mockUpdateImportedEvent
     }
 })
 mock.module('../libs/parsers/web-parsers/utils/utils.mjs', {
-    namedExports: {
+    exports: {
         convertUrlToBase64: mockConvertUrlToBase64,
+        fetchImageValidator: mockFetchImageValidator,
         isStringUrl: () => null,
         isValidUrl,
         extractAddressParts: () => null,
@@ -102,24 +104,24 @@ mock.module('../libs/parsers/web-parsers/utils/utils.mjs', {
     }
 });
 mock.module('../libs/scrappers/ics-scrapper/scrapper.mjs', {
-    namedExports: {
+    exports: {
         scrap: mockScrapIcs
     }
 })
 mock.module('../libs/scrappers/page-scrapper/scrapper.mjs', {
-    namedExports: {
+    exports: {
         scrap: mockScrapWeb,
         execute: executeScrapWeb
     }
 });
 mock.module('../libs/parsers/web-parsers/event/default-event-parser.mjs', {
-    defaultExport: () => null
+    exports: { default: () => null }
 })
 mock.module('../libs/parsers/web-parsers/group-events/facebook-group-events-parser.mjs', {
-    defaultExport: () => null
+    exports: { default: () => null }
 })
 mock.module('../libs/parsers/web-parsers/event/facebook-event-parser.mjs', {
-    defaultExport: () => null
+    exports: { default: () => null }
 })
 
 test('parseIcsEventGenerator returns recurring events', async () => {

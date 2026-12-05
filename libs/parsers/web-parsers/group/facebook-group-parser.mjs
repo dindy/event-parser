@@ -1,7 +1,6 @@
 import { convertUrlToBase64DataUrl, extractAddressParts } from '../utils/utils.mjs';
 import { getJsonPath, getFirstJsonPath } from '../utils/json-parser.mjs';
 import fs from 'fs/promises';
-import he from 'he';
 import defaultParser from '../event/default-event-parser.mjs';
 
 const parse = async (page, metas) => { 

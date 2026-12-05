@@ -16,7 +16,7 @@ import {
 import AutomationAlreadyExists from './exceptions/AutomationAlreadyExists.mjs'
 import { refreshOnExpired, requestApi, getCurrentDate, getCurrentTimestamp } from './utils.mjs'
 import { saveEvent, getIdentitiesAndGroups } from '../api/mobilizon.mjs'
-import { convertUrlToBase64, convertBase64DataUrlToBase64, isValidUrl } from '../libs/parsers/web-parsers/utils/utils.mjs'
+import { convertUrlToBase64, convertBase64DataUrlToBase64, fetchImageValidator, isValidUrl } from '../libs/parsers/web-parsers/utils/utils.mjs'
 import {
     alreadyExists as importedEventAlreadyExists,
     create as createImportedEvent,
@@ -222,6 +222,18 @@ const executeFacebookAutomation = async automation => {
     })
 }
 
+const downloadPicture = async url => {
+    const parsedImage = await convertUrlToBase64(url)
+    if (!parsedImage || !parsedImage.type.startsWith('image')) return null
+    return {
+        media: {
+            name: 'event_banner' + '.' + parsedImage.extension,
+            alt: 'Event banner',
+            file: parsedImage.base64
+        }
+    }
+}
+
 export const saveNewOrModifiedEvent = async (event, automation) => {
     
     /** @TODO : refresh token here to avoid refresh on each request */
@@ -244,6 +256,15 @@ export const saveNewOrModifiedEvent = async (event, automation) => {
     else
     {
         await logger.info(`Event ${event.uid} is new.`, automation.id);
+    }
+
+    if (event.pictureSource) {
+        try {
+            event.picture = await downloadPicture(event.pictureSource.url)
+        } catch (error) {
+            await logger.warning(`Could not fetch image ${event.pictureSource.url} : ${error.name} : ${error.message}.`, automation.id)
+        }
+        delete event.pictureSource
     }
     
     const savedMbzEvent = await saveEventOnMobilizon(event, application, authorization, automation)
@@ -347,7 +368,7 @@ const mergeIcsEventAndWebEvent = (icsEvent, webEvent) =>
     }
 
     // In any case keep add web picture if ics event does not have one
-    if (!mergedEvent.picture && webEvent.picture) {
+    if (!mergedEvent.picture && !mergedEvent.pictureSource && webEvent.picture) {
         mergedEvent.picture = webEvent.picture
     }
 
@@ -477,15 +498,13 @@ export const parseIcsEvent = async (icsEvent, automation) => {
             && ((type && type.startsWith('image')) || (!type))
         ) {
             try {
-                const parsedImage = await convertUrlToBase64(val)
-                if (parsedImage && parsedImage.type.startsWith('image')) {
-                    mbzEvent.picture = {
-                        media: {
-                            name: 'event_banner' + '.' + parsedImage.extension,
-                            alt: 'Event banner',
-                            file: parsedImage.base64
-                        }
-                    }
+                // If the server gives a validator (ETag...), only remember it and download the image
+                // later if the event is new or modified.
+                const validator = await fetchImageValidator(val)
+                if (validator) {
+                    mbzEvent.pictureSource = { url: val, validator }
+                } else {
+                    mbzEvent.picture = await downloadPicture(val)
                 }
             } catch(error) {
                 await logger.warning(`Could not fetch image ${val} : ${error.name} : ${error.message}.`, automation.id)
