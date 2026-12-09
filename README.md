@@ -168,3 +168,27 @@ SELECT AL.updatedAt, AL.type, AL.message, AP.domain, AM.url FROM automationLogs 
 ```sql
 SELECT count(*), CONCAT(YEAR(createdAt), '-', MONTH(createdAt), '-', DAY(createdAt)) as d FROM `importedEvents` GROUP BY d order by d ASC;
 ```
+
+## Get automation logs with AuthError
+
+```sql
+SELECT 
+    APP.domain AS 'domain', 
+    AUTH.ID AS 'auth ID', 
+    AUTH.createdAt as 'auth createdAt', 
+    AUTH.updatedAt AS 'auth updatedAt',
+    AUTH.mobilizonUserId AS 'mobilizonUserId',
+    AUTO.id as 'auto ID',
+    DATEDIFF(MIN(AL.updatedAt), AUTH.createdAt) AS 'diff',
+    MIN(AL.updatedAt) AS 'log minupdate',
+    MAX(AL.updatedAt) AS 'log maxupdate',
+    COUNT(AL.id) AS 'log count'
+  FROM `automationLogs` AL
+  INNER JOIN automations AUTO ON AUTO.id = AL.automationId
+  INNER JOIN authorizations AUTH ON AUTH.id = AUTO.authorizationId
+  INNER JOIN applications APP ON APP.id = AUTH.applicationId
+  WHERE AL.message LIKE '%AuthError%' 
+  GROUP BY APP.domain, AUTH.ID, AUTH.createdAt, AUTH.updatedAt, AUTO.id
+  HAVING TIMESTAMPDIFF(HOUR, MAX(AL.updatedAt), NOW())<72
+  ORDER BY APP.domain, AUTH.ID, AUTH.createdAt, AUTH.updatedAt, AUTO.id, `log minupdate` DESC;
+```
