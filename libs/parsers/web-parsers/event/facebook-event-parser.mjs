@@ -8,7 +8,6 @@ const parse = async (page, metas) => {
 
     const data = {};
     data.images = [];
-    const content = await page.content();
 
     const commonMetas = await defaultParser.parse(page, metas);
     
@@ -161,31 +160,6 @@ const parse = async (page, metas) => {
             data.images.push(parsedImage);
         }            
     }
-
-    // Canonical URL
-    // const regExpUrl = /<link rel="canonical" href="([^"]+)"/;
-    // const matchesUrl = [...content.match(regExpUrl)];
-    // if (matchesUrl) {
-    //     metas.url = matchesUrl[1];
-    // }
-
-    // // Open graph
-    // const regExp = /<meta\s[^>]*property=[\""'](og:[a-z]+)[\""']\s[^>]*content=[\""]([^\""]+?)[\""][^>]*>/g
-    // const matches = [...content.matchAll(regExp)];
-
-    // if (matches) {
-    //     matches
-    //         .map(match => ({property: match[1], content:match[2]}))
-    //         .forEach(prop => {
-    //             metas[prop.property] = he.decode(prop.content, {isAttributeValue: true}); 
-
-    //             // Title
-    //             if (prop.property === 'og:title') {
-    //                 metas.title = metas[prop.property];
-    //             }
-    //         });
-    // }
-
 
     // Address parts
     let hasAddress = false
