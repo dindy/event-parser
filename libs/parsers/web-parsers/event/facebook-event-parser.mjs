@@ -12,21 +12,20 @@ const parse = async (page, metas) => {
 
     const commonMetas = await defaultParser.parse(page, metas);
     
-    const url = commonMetas.metas.url;
-    metas.description = commonMetas.metas.description;
+    let url = commonMetas.metas.url;
+    
     metas.url = commonMetas.metas.url;
+    metas.description = commonMetas.metas.description;
     metas.title = commonMetas.metas.title;
     metas.startTimestamp = commonMetas.metas.startTimestamp;
     metas.endTimestamp = commonMetas.metas.endTimestamp;
-    // if (commonMetas.images.length > 0) {
-    //     data.images.push(await convertUrlToBase64DataUrl(commonMetas.images[0]));
-    // }
+
     let eventId = null;
-    const idRegexp = /\/([0-9]{9,})\/$/g
-    const idMatches = [...url.matchAll(idRegexp)];
+    const idRegexp = /\/([0-9]{9,})\/$/;
+    const idMatch = url.match(idRegexp);
     
-    if (idMatches[0] && idMatches[0][1]) {
-        eventId = idMatches[0][1];
+    if (idMatch && idMatch[1]) {
+        eventId = idMatch[1];
     }
     
     const scripts = await page.$$eval('script', scripts => scripts

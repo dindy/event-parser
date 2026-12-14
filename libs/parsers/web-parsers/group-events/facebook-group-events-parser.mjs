@@ -21,8 +21,17 @@ const parse = async (page, metas) => {
     
                     if (event.node?.node?.__typename !== 'Event') continue
     
-                    const url = event.node?.node?.url
+                    let url = event.node?.node?.url
                     const id = event.node?.id
+                    // Try to extract the right URL for child events (ID of the parent event / ID of the child event). Otherwise when the id is kept as a parameter in the URL the page is redirected to the next event occurence.
+                    try {
+                        const urlObject = new URL(url)
+                        if (urlObject.searchParams.has('event_time_id')) { 
+                            url = urlObject.origin + urlObject.pathname + urlObject.searchParams.get('event_time_id')
+                        }
+                    } catch (error) {
+                        // Do nothing, just keep the original URL
+                    }
                     const startTimestamp = event.node?.actions_renderer?.event?.start_timestamp
                     const isPast = startTimestamp ?
                         startTimestamp * 1000 < (new Date()).getTime()

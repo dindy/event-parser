@@ -213,7 +213,16 @@ const executeFacebookAutomation = async automation => {
         
         for (const eventParsed of fbGroupEventsParsed) { 
             const mbzEvent = await convertEventModelToMbzEvent(eventParsed, automation)
-            fbGroupEventsSavedPromises.push(saveNewOrModifiedEvent(mbzEvent, automation))
+            fbGroupEventsSavedPromises.push(
+                (async () => {
+                    return await saveNewOrModifiedEvent(mbzEvent, automation)
+                })()
+            )
+        }
+
+        // Ensure sequential execution
+        for (const promise of fbGroupEventsSavedPromises) {
+            await promise
         }
 
         await page.close()
